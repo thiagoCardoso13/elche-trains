@@ -1,0 +1,66 @@
+# Elche–Alicante trains: plan
+
+An Android app showing the next Cercanías trains between Elche and Alicante (line C-1).
+
+## Goal
+
+Show Android skills (Kotlin, Jetpack Compose) on real open data. Everything must be free and
+must not require a payment card.
+
+## Scope
+
+- Next departures between two chosen stations, usable offline.
+- Favourite routes.
+- A reminder when it is time to leave.
+- Delays and service alerts when a real-time feed is available.
+- Out of scope: tickets, accounts, a back end of our own, iOS.
+
+## Design
+
+- Kotlin, Jetpack Compose, Room, Retrofit, WorkManager or AlarmManager for reminders.
+- Timetable from Renfe's Cercanías GTFS, filtered to line C-1 by a scheduled GitHub Actions job.
+- Real time from Renfe's GTFS-Realtime feeds.
+- Dates and times in Europe/Madrid, including trips past midnight and the GTFS calendar.
+- Unit tests, UI tests, GitHub Actions building the APK.
+
+## Data check (2026-11-30)
+
+Static timetable: <https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip>,
+listed in the `horarios-cercanias` dataset on data.renfe.com, CC BY 4.0 (attribution required).
+
+- National feed: about 16 MB zipped and 309 MB unzipped (`stop_times.txt` alone is 283 MB).
+- Line C1 serves Elche/Elx-Parc (62103), Elche/Elx-Carrús (62102), Torrellano (62104) and
+  Alicante/Alacant-Terminal (60911).
+- 38 trips call at Elche on Tuesday 2026-12-01 and 25 on Sunday 2026-12-06, both directions.
+- `calendar.txt` only covers 2026-11-30 to 2026-12-29; there is no `calendar_dates.txt`.
+
+Consequences: the phone must not process the national feed. A scheduled GitHub Actions job
+filters it to C1 and publishes a small file, which the app downloads and keeps for offline use.
+The app says when its timetable has expired. Check how public holidays are represented.
+
+Real time, checked once on 2026-11-30 at 19:07 (JSON, GTFS-Realtime 2.0, no key needed):
+
+- <https://gtfsrt.renfe.com/trip_updates.json> (about 190 kB): 464 of 465 trip ids matched the
+  static timetable; 5 were on the Alicante C1 routes (41T0001C1, 41T0002C1). Seen fields: trip
+  delay in seconds and one `stopTimeUpdate` each in the samples inspected.
+- <https://gtfsrt.renfe.com/alerts.json> (about 70 kB): 2 alerts for those routes, free text in
+  Spanish describing delayed trains.
+
+So phase 4 is feasible. A trip missing from the feed must not be shown as "on time".
+
+## Distribution
+
+APK in GitHub Releases, with a demo video. No Play Store (it charges a registration fee).
+The README must say the app is not affiliated with Renfe.
+
+## Phases
+
+0. Check the data; empty app that builds, one test, CI. Done locally on 2026-11-30: builds, test
+   and lint pass, runs on an emulator; the CI workflow has not run yet. Compose BOM is held at
+   2026.09.00 because newer versions need compileSdk 37.1.
+1. Import the timetable and query next departures, with tests.
+2. Screens: station choice, departures, favourites.
+3. Reminders.
+4. Delays and alerts.
+5. Release: signed APK.
+6. Present: README, demo video, portfolio, LinkedIn.
