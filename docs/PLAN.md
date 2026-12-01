@@ -17,7 +17,8 @@ must not require a payment card.
 
 ## Design
 
-- Kotlin, Jetpack Compose, Room, Retrofit, WorkManager or AlarmManager for reminders.
+- Kotlin, Jetpack Compose, WorkManager or AlarmManager for reminders. No database: the filtered
+  timetable is a small text file (about 93 kB) read into memory.
 - Timetable from Renfe's Cercanías GTFS, filtered to line C-1 by a scheduled GitHub Actions job.
 - Real time from Renfe's GTFS-Realtime feeds.
 - Dates and times in Europe/Madrid, including trips past midnight and the GTFS calendar.
@@ -36,7 +37,7 @@ listed in the `horarios-cercanias` dataset on data.renfe.com, CC BY 4.0 (attribu
 
 Consequences: the phone must not process the national feed. A scheduled GitHub Actions job
 filters it to C1 and publishes a small file, which the app downloads and keeps for offline use.
-The app says when its timetable has expired. Check how public holidays are represented.
+The app says when its timetable has expired. Each date has its own service id, so holidays are already reflected in the calendar.
 
 Real time, checked once on 2026-11-30 at 19:07 (JSON, GTFS-Realtime 2.0, no key needed):
 
@@ -55,10 +56,13 @@ The README must say the app is not affiliated with Renfe.
 
 ## Phases
 
-0. Check the data; empty app that builds, one test, CI. Done locally on 2026-11-30: builds, test
-   and lint pass, runs on an emulator; the CI workflow has not run yet. Compose BOM is held at
+0. Check the data; empty app that builds, one test, CI. Done on 2026-11-30: builds, test
+   and lint pass, runs on an emulator; CI green. Compose BOM is held at
    2026.09.00 because newer versions need compileSdk 37.1.
-1. Import the timetable and query next departures, with tests.
+1. Import the timetable and query next departures, with tests. Done on 2026-12-01:
+   `tools/filter_gtfs.py`, a weekly workflow that commits the new file, and the file bundled in
+   the app. Downloading updates from inside the app needs a public URL, so it is left for phase 5,
+   when the repository becomes public. Until then the app only has the bundled timetable.
 2. Screens: station choice, departures, favourites.
 3. Reminders.
 4. Delays and alerts.

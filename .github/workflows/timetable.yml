@@ -1,0 +1,35 @@
+name: Update timetable
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: timetable
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Download Renfe's Cercanías feed
+        run: curl --fail --silent --show-error --retry 3 -o "$RUNNER_TEMP/feed.zip" https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip
+      - run: python3 tools/filter_gtfs.py "$RUNNER_TEMP/feed.zip" app/src/main/assets/timetable.txt
+      - name: Check the new file before committing it
+        run: ./gradlew testDebugUnitTest
+      - name: Commit if it changed
+        run: |
+          git diff --quiet -- app/src/main/assets/timetable.txt && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update C1 timetable" -- app/src/main/assets/timetable.txt
+          git push

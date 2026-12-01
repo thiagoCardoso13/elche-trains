@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Elche Trains</string>
+    <string name="timetable_expired">The timetable ended on %1$s.</string>
+    <string name="no_trains">No trains found.</string>
 </resources>
