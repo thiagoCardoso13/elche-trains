@@ -6,6 +6,12 @@ Android app (Kotlin, Jetpack Compose) for the Cercanías C1 trains between Elche
 keeps favourite routes, can remind you when to leave and shows the delays
 and notices Renfe publishes. Reminders do not follow delays. See the [plan](docs/PLAN.md).
 
+## Install
+
+Download the APK from [Releases](https://github.com/thiagoCardoso13/elche-trains/releases/latest)
+and open it on an Android 8 or newer phone. Android asks you to allow installing apps from that
+source. Reminders have been tried on an emulator, not yet on a real phone.
+
 ## Timetable
 
 A weekly workflow reduces Renfe's national feed to line C1 with
@@ -28,4 +34,5 @@ repository):
 tools/sign_release.sh
 ```
 
-Timetable data: Renfe Data, CC BY 4.0. This project is not affiliated with Renfe.
+Code under the [MIT licence](LICENSE). Timetable data: Renfe Data, CC BY 4.0. This project is
+not affiliated with Renfe.
