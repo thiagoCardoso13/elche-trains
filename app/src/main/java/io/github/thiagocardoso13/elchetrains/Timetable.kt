@@ -23,6 +23,8 @@ class Timetable private constructor(
             date >= start && date <= end && weekdays[date.dayOfWeek.value - 1] == '1'
     }
 
+    val tripCount get() = trips.size
+
     private class Call(val stopId: String, val arrival: Long, val departure: Long)
 
     private class Trip(val id: String, val serviceId: String, val calls: List<Call>)

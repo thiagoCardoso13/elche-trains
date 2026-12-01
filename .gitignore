@@ -8,3 +8,4 @@ local.properties
 *.jks
 *.keystore
 __pycache__/
+dist/

@@ -73,5 +73,10 @@ The README must say the app is not affiliated with Renfe.
    older than 3 minutes are ignored, late trains stay listed, alerts show their date. The parser
    was run against the 2026-11-30 19:07 capture; delays have not yet been seen live in the app,
    because there were no trains running at the time. The reminder does not follow delays.
-5. Release: signed APK, an app icon of its own, timetable download inside the app.
+5. Release: signed APK, an app icon of its own, timetable download inside the app. Icon,
+   download and signing script done on 2026-12-01, with R8 shrinking (about 1.1 MB). The download
+   was tested against a local server; the real address only works once the repository is public.
+   The release build was checked on an emulator signed with the debug key. Delays were also seen
+   live in the app that morning. Still to do: sign with the release key, make the repository
+   public, publish the APK in GitHub Releases.
 6. Present: README, demo video, portfolio, LinkedIn.

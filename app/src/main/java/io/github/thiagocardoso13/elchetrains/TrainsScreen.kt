@@ -30,7 +30,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,25 +40,19 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import java.time.Instant
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 
 private const val DEPARTURES_SHOWN = 12
 
 @Composable
 fun TrainsScreen(store: RouteStore) {
-    val assets = LocalContext.current.assets
-    val timetable by produceState<Timetable?>(null) {
-        value = withContext(Dispatchers.IO) {
-            Timetable.parse(assets.open("timetable.txt").bufferedReader().use { it.readText() })
-        }
-    }
     var route by remember { mutableStateOf(store.current) }
     var favourites by remember { mutableStateOf(store.favourites) }
     var now by remember { mutableStateOf(Instant.now()) }
     val context = LocalContext.current.applicationContext
     val reminders = remember { Reminders(context) }
+    val timetables = remember { TimetableStore(context) }
+    var timetable by remember { mutableStateOf<Timetable?>(null) }
     var reminder by remember { mutableStateOf(reminders.current) }
     var exact by remember { mutableStateOf(reminders.canBeExact) }
     var picked by remember { mutableStateOf<Instant?>(null) }
@@ -67,6 +60,12 @@ fun TrainsScreen(store: RouteStore) {
     var alerts by remember { mutableStateOf(emptyList<Alert>()) }
     var liveFailed by remember { mutableStateOf(false) }
     val owner = LocalActivity.current as ComponentActivity
+    LaunchedEffect(owner) {
+        timetable = timetables.load()
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            timetables.update()?.let { timetable = it }
+        }
+    }
     // Renfe is only asked while the screen is visible.
     LaunchedEffect(owner) {
         owner.repeatOnLifecycle(Lifecycle.State.STARTED) {

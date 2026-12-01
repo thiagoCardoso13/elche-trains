@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A train seen from the front, inside the 66 dp safe zone of an adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M44,28h20a10,10 0,0 1,10 10v28a7,7 0,0 1,-7 7h-26a7,7 0,0 1,-7 -7v-28a10,10 0,0 1,10 -10z M42,38a2,2 0,0 0,-2 2v11a2,2 0,0 0,2 2h24a2,2 0,0 0,2 -2v-11a2,2 0,0 0,-2 -2z M44,59.5a4,4 0,1 0,0.01 0z M64,59.5a4,4 0,1 0,0.01 0z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M45,74L38,83 M63,74L70,83" />
+</vector>
