@@ -8,7 +8,7 @@
     <string name="add_favourite">☆ Add to favourites</string>
     <string name="remove_favourite">★ Remove favourite</string>
     <string name="arrives">arrives %1$s</string>
-    <string name="attribution">Timetable: Renfe Data, CC BY 4.0. Not affiliated with Renfe. Times without delays.</string>
+    <string name="attribution">Timetable: Renfe Data, CC BY 4.0. Delays and alerts: Renfe real time, when reported. Not affiliated with Renfe.</string>
     <string name="tap_to_remind">Tap a train to be reminded when to leave.</string>
     <string name="reminder_dialog">Remind me before the %1$s train</string>
     <string name="minutes_before">%1$d minutes before</string>
@@ -22,4 +22,9 @@
     <string name="reminder_channel">Time to leave</string>
     <string name="reminder_title">Time to leave</string>
     <string name="reminder_text">The %1$s train from %2$s to %3$s (timetable time, delays not checked).</string>
+    <string name="live_unavailable">Delays unavailable. Showing the timetable only.</string>
+    <string name="cancelled">Cancelled</string>
+    <string name="late">+%1$d min, expected %2$s</string>
+    <string name="on_time">On time</string>
+    <string name="alert_since">Renfe notice since %1$s</string>
 </resources>

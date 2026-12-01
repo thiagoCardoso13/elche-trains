@@ -17,7 +17,7 @@ must not require a payment card.
 
 ## Design
 
-- Kotlin, Jetpack Compose, WorkManager or AlarmManager for reminders. No database: the filtered
+- Kotlin, Jetpack Compose, AlarmManager for reminders, Gson to read the real-time JSON. No database: the filtered
   timetable is a small text file (about 93 kB) read into memory.
 - Timetable from Renfe's Cercanías GTFS, filtered to line C-1 by a scheduled GitHub Actions job.
 - Real time from Renfe's GTFS-Realtime feeds.
@@ -69,6 +69,9 @@ The README must say the app is not affiliated with Renfe.
 3. Reminders. Done on 2026-12-01: one reminder at a time, with AlarmManager, set again after a
    restart. Exact only if the user allows it; otherwise the app says it may be late. Checked on
    an emulator with its clock moved forward, not yet on a real phone.
-4. Delays and alerts.
+4. Delays and alerts. Done on 2026-12-01: asked every 30 s while the screen is visible, delays
+   older than 3 minutes are ignored, late trains stay listed, alerts show their date. The parser
+   was run against the 2026-11-30 19:07 capture; delays have not yet been seen live in the app,
+   because there were no trains running at the time. The reminder does not follow delays.
 5. Release: signed APK, an app icon of its own, timetable download inside the app.
 6. Present: README, demo video, portfolio, LinkedIn.

@@ -11,6 +11,10 @@ private val WEEKDAY = DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH)
 
 fun clock(time: ZonedDateTime): String = time.format(CLOCK)
 
+private val DATE_TIME = DateTimeFormatter.ofPattern("d MMM, HH:mm", Locale.ENGLISH)
+
+fun dateTime(instant: Instant): String = instant.atZone(MADRID).format(DATE_TIME)
+
 /** "Today", "Tomorrow" or the weekday, as seen from [now] in Madrid. */
 fun dayLabel(time: ZonedDateTime, now: Instant): String {
     val today = now.atZone(MADRID).toLocalDate()

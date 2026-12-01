@@ -1,5 +1,7 @@
 package io.github.thiagocardoso13.elchetrains
 
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -35,6 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -58,6 +63,22 @@ fun TrainsScreen(store: RouteStore) {
     var reminder by remember { mutableStateOf(reminders.current) }
     var exact by remember { mutableStateOf(reminders.canBeExact) }
     var picked by remember { mutableStateOf<Instant?>(null) }
+    var live by remember { mutableStateOf<LiveTrips?>(null) }
+    var alerts by remember { mutableStateOf(emptyList<Alert>()) }
+    var liveFailed by remember { mutableStateOf(false) }
+    val owner = LocalActivity.current as ComponentActivity
+    // Renfe is only asked while the screen is visible.
+    LaunchedEffect(owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                val trips = LiveClient.trips()
+                if (trips != null) live = trips
+                liveFailed = trips == null
+                alerts = LiveClient.alerts() ?: emptyList()
+                delay(30_000)
+            }
+        }
+    }
     LaunchedEffect(Unit) {
         // Sets the alarm again in case the app had been force-stopped, which clears it.
         reminders.refresh()
@@ -127,10 +148,26 @@ fun TrainsScreen(store: RouteStore) {
                             reminder = null
                         }
                     }
+                    alerts.forEach {
+                        Card(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                            Column(Modifier.padding(12.dp)) {
+                                it.since?.let { since ->
+                                    Text(
+                                        stringResource(R.string.alert_since, dateTime(since)),
+                                        style = MaterialTheme.typography.labelMedium,
+                                    )
+                                }
+                                Text(it.text, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                    if (live?.isStale(now) == true || (live == null && liveFailed)) {
+                        Text(stringResource(R.string.live_unavailable), color = MaterialTheme.colorScheme.error)
+                    }
                     Text(stringResource(R.string.tap_to_remind), style = MaterialTheme.typography.bodySmall)
                 }
             }
-            timetable?.let { departures(it, route, now, reminder) { departure -> picked = departure } }
+            timetable?.let { departures(it, route, now, live, reminder) { departure -> picked = departure } }
             item {
                 Text(
                     stringResource(R.string.attribution),
@@ -170,6 +207,7 @@ private fun LazyListScope.departures(
     timetable: Timetable,
     route: Route,
     now: Instant,
+    live: LiveTrips?,
     reminder: Reminder?,
     onPick: (Instant) -> Unit,
 ) {
@@ -177,31 +215,50 @@ private fun LazyListScope.departures(
         item { Text(stringResource(R.string.timetable_expired, timetable.lastDate.toString())) }
         return
     }
-    val departures = timetable.nextDepartures(route.from, route.to, now, DEPARTURES_SHOWN)
-    if (departures.isEmpty()) {
+    val trains = upcoming(timetable, route, now, live, DEPARTURES_SHOWN)
+    if (trains.isEmpty()) {
         item { Text(stringResource(R.string.no_trains)) }
         return
     }
-    items(departures, key = { "${it.tripId} ${it.departure}" }) {
-        val reminded = reminder?.isFor(route, it.departure.toInstant()) == true
+    items(trains, key = { "${it.departure.tripId} ${it.departure.departure}" }) { train ->
+        val departure = train.departure
+        val scheduled = departure.departure.toInstant()
+        val reminded = reminder?.isFor(route, scheduled) == true
         Row(
-            Modifier.fillMaxWidth().clickable { onPick(it.departure.toInstant()) }.padding(vertical = 8.dp),
+            Modifier.fillMaxWidth().clickable { onPick(scheduled) }.padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    clock(it.departure) + if (reminded) "  🔔" else "",
+                    clock(departure.departure) + if (reminded) "  🔔" else "",
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
-                    stringResource(R.string.arrives, clock(it.arrival)),
+                    stringResource(R.string.arrives, clock(departure.arrival)),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text(waitLabel(it.departure, now))
-                Text(dayLabel(it.departure, now), style = MaterialTheme.typography.bodySmall)
+                if (train.status != Status.Cancelled) Text(waitLabel(train.expected.atZone(MADRID), now))
+                StatusLabel(train)
+                Text(dayLabel(departure.departure, now), style = MaterialTheme.typography.bodySmall)
             }
+        }
+    }
+}
+
+@Composable
+private fun StatusLabel(train: Upcoming) {
+    when (val status = train.status) {
+        Status.Unknown -> Unit
+        Status.Cancelled -> Text(stringResource(R.string.cancelled), color = MaterialTheme.colorScheme.error)
+        is Status.Reported -> if (status.minutesLate > 0) {
+            Text(
+                stringResource(R.string.late, status.minutesLate.toInt(), clock(train.expected.atZone(MADRID))),
+                color = MaterialTheme.colorScheme.error,
+            )
+        } else {
+            Text(stringResource(R.string.on_time), color = MaterialTheme.colorScheme.primary)
         }
     }
 }
