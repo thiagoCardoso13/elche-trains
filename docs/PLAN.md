@@ -66,7 +66,9 @@ The README must say the app is not affiliated with Renfe.
 2. Screens: station choice, departures, favourites. Done on 2026-12-01: one scrolling screen,
    favourites and last route kept on the phone, light and dark. Checked by hand on an emulator;
    there are no automated UI tests yet.
-3. Reminders.
+3. Reminders. Done on 2026-12-01: one reminder at a time, with AlarmManager, set again after a
+   restart. Exact only if the user allows it; otherwise the app says it may be late. Checked on
+   an emulator with its clock moved forward, not yet on a real phone.
 4. Delays and alerts.
-5. Release: signed APK.
+5. Release: signed APK, an app icon of its own, timetable download inside the app.
 6. Present: README, demo video, portfolio, LinkedIn.

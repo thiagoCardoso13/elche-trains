@@ -3,7 +3,8 @@
 Android app (Kotlin, Jetpack Compose) for the Cercanías C1 trains between Elche and Alicante.
 
 **Work in progress:** the app shows the next trains between any two of the four stations
-and keeps favourite routes. The timetable is bundled at build time; there are no reminders or delays yet. See the [plan](docs/PLAN.md).
+keeps favourite routes and can remind you when to leave. The timetable is
+bundled at build time; delays are not shown yet. See the [plan](docs/PLAN.md).
 
 ## Timetable
 

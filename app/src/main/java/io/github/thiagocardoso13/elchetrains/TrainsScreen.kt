@@ -1,5 +1,6 @@
 package io.github.thiagocardoso13.elchetrains
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,9 +53,19 @@ fun TrainsScreen(store: RouteStore) {
     var route by remember { mutableStateOf(store.current) }
     var favourites by remember { mutableStateOf(store.favourites) }
     var now by remember { mutableStateOf(Instant.now()) }
+    val context = LocalContext.current.applicationContext
+    val reminders = remember { Reminders(context) }
+    var reminder by remember { mutableStateOf(reminders.current) }
+    var exact by remember { mutableStateOf(reminders.canBeExact) }
+    var picked by remember { mutableStateOf<Instant?>(null) }
     LaunchedEffect(Unit) {
+        // Sets the alarm again in case the app had been force-stopped, which clears it.
+        reminders.refresh()
         while (true) {
             now = Instant.now()
+            // Picks up a reminder that went off, or a permission changed in the settings.
+            reminder = reminders.current
+            exact = reminders.canBeExact
             delay(5_000)
         }
     }
@@ -62,6 +73,18 @@ fun TrainsScreen(store: RouteStore) {
     fun show(chosen: Route) {
         route = chosen
         store.current = chosen
+    }
+
+    picked?.let { departure ->
+        ReminderDialog(
+            route, departure, now,
+            onSet = {
+                reminders.set(it)
+                reminder = reminders.current
+                picked = null
+            },
+            onClose = { picked = null },
+        )
     }
 
     Scaffold { insets ->
@@ -98,9 +121,16 @@ fun TrainsScreen(store: RouteStore) {
                         }
                     }
                     HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    reminder?.let {
+                        ReminderStatus(it, exact) {
+                            reminders.cancel()
+                            reminder = null
+                        }
+                    }
+                    Text(stringResource(R.string.tap_to_remind), style = MaterialTheme.typography.bodySmall)
                 }
             }
-            timetable?.let { departures(it, route, now) }
+            timetable?.let { departures(it, route, now, reminder) { departure -> picked = departure } }
             item {
                 Text(
                     stringResource(R.string.attribution),
@@ -136,7 +166,13 @@ private fun StationPicker(label: String, selected: Station, onSelect: (Station) 
     }
 }
 
-private fun LazyListScope.departures(timetable: Timetable, route: Route, now: Instant) {
+private fun LazyListScope.departures(
+    timetable: Timetable,
+    route: Route,
+    now: Instant,
+    reminder: Reminder?,
+    onPick: (Instant) -> Unit,
+) {
     if (timetable.isExpired(now)) {
         item { Text(stringResource(R.string.timetable_expired, timetable.lastDate.toString())) }
         return
@@ -147,9 +183,16 @@ private fun LazyListScope.departures(timetable: Timetable, route: Route, now: In
         return
     }
     items(departures, key = { "${it.tripId} ${it.departure}" }) {
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        val reminded = reminder?.isFor(route, it.departure.toInstant()) == true
+        Row(
+            Modifier.fillMaxWidth().clickable { onPick(it.departure.toInstant()) }.padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Column(Modifier.weight(1f)) {
-                Text(clock(it.departure), style = MaterialTheme.typography.titleLarge)
+                Text(
+                    clock(it.departure) + if (reminded) "  🔔" else "",
+                    style = MaterialTheme.typography.titleLarge,
+                )
                 Text(
                     stringResource(R.string.arrives, clock(it.arrival)),
                     style = MaterialTheme.typography.bodyMedium,

@@ -9,4 +9,17 @@
     <string name="remove_favourite">★ Remove favourite</string>
     <string name="arrives">arrives %1$s</string>
     <string name="attribution">Timetable: Renfe Data, CC BY 4.0. Not affiliated with Renfe. Times without delays.</string>
+    <string name="tap_to_remind">Tap a train to be reminded when to leave.</string>
+    <string name="reminder_dialog">Remind me before the %1$s train</string>
+    <string name="minutes_before">%1$d minutes before</string>
+    <string name="reminder_too_late">This train leaves too soon for a reminder.</string>
+    <string name="notifications_refused">Notifications are off for this app. Allow them in the phone settings.</string>
+    <string name="close">Close</string>
+    <string name="reminder_status">Reminder at %1$s for the %2$s train, %3$s</string>
+    <string name="reminder_inexact">It may arrive a few minutes late.</string>
+    <string name="allow_exact">Allow exact reminders</string>
+    <string name="cancel_reminder">Cancel reminder</string>
+    <string name="reminder_channel">Time to leave</string>
+    <string name="reminder_title">Time to leave</string>
+    <string name="reminder_text">The %1$s train from %2$s to %3$s (timetable time, delays not checked).</string>
 </resources>
