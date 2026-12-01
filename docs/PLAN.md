@@ -63,7 +63,9 @@ The README must say the app is not affiliated with Renfe.
    `tools/filter_gtfs.py`, a weekly workflow that commits the new file, and the file bundled in
    the app. Downloading updates from inside the app needs a public URL, so it is left for phase 5,
    when the repository becomes public. Until then the app only has the bundled timetable.
-2. Screens: station choice, departures, favourites.
+2. Screens: station choice, departures, favourites. Done on 2026-12-01: one scrolling screen,
+   favourites and last route kept on the phone, light and dark. Checked by hand on an emulator;
+   there are no automated UI tests yet.
 3. Reminders.
 4. Delays and alerts.
 5. Release: signed APK.
