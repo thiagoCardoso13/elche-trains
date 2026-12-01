@@ -78,5 +78,6 @@ The README must say the app is not affiliated with Renfe.
    was tested against a local server; the real address only works once the repository is public.
    The release build was checked on an emulator signed with the debug key. Delays were also seen
    live in the app that morning. Signed with the release key on
-   2026-12-01. Still to do: make the repository public, publish the APK in GitHub Releases.
-6. Present: README, demo video, portfolio, LinkedIn.
+   2026-12-01. The repository was made public and 1.0.0 published in GitHub
+   Releases the same day; the download from the real address succeeded on an emulator.
+6. Present: README, demo video, portfolio, LinkedIn. README with a demo GIF done on 2026-12-01.

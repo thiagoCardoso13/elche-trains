@@ -1,22 +1,50 @@
-# Elche trains
+# Elche Trains
 
-Android app (Kotlin, Jetpack Compose) for the Cercanías C1 trains between Elche and Alicante.
+[![CI](https://github.com/thiagoCardoso13/elche-trains/actions/workflows/ci.yml/badge.svg)](https://github.com/thiagoCardoso13/elche-trains/actions/workflows/ci.yml)
 
-**Work in progress:** the app shows the next trains between any two of the four stations
-keeps favourite routes, can remind you when to leave and shows the delays
-and notices Renfe publishes. Reminders do not follow delays. See the [plan](docs/PLAN.md).
+When is the next train from Elche to Alicante, and is it late? An Android app for the Cercanías C1
+line, built with Kotlin and Jetpack Compose on Renfe's open data.
 
-## Install
+**[Download the APK](https://github.com/thiagoCardoso13/elche-trains/releases/latest)** (1.1 MB,
+Android 8 or newer). Android asks you to allow installing apps from that source.
 
-Download the APK from [Releases](https://github.com/thiagoCardoso13/elche-trains/releases/latest)
-and open it on an Android 8 or newer phone. Android asks you to allow installing apps from that
-source. Reminders have been tried on an emulator, not yet on a real phone.
+<img src="docs/demo.gif" width="320" alt="Next departures with a delayed train, swapping stations, saving a favourite and setting a reminder">
 
-## Timetable
+*Recorded on an emulator on 2026-12-01 with the real feeds of that moment.*
 
-A weekly workflow reduces Renfe's national feed to line C1 with
-[tools/filter_gtfs.py](tools/filter_gtfs.py). Each version covers about 30 days. The app comes
-with one, looks for a newer file in this repository once a day and keeps it for offline use.
+## What it does
+
+- Next direct trains between Elche-Carrús, Elche-Parc, Torrellano and Alicante-Terminal, also
+  without a connection.
+- Favourite routes.
+- A reminder when it is time to leave, set again after the phone restarts.
+- Delays, cancellations and Renfe's notices about the line (in Spanish), when Renfe reports them.
+
+## How it works
+
+```
+Renfe national timetable -> weekly GitHub Actions job -> C1 file (93 kB) -> app, once a day
+Renfe real-time feeds -----------------------------------------------------> app, every 30 s
+```
+
+- The phone never handles the national feed (about 309 MB unzipped): a script reduces it to
+  line C1, and the tests run before the new file is committed.
+- A downloaded timetable replaces the current one only if it parses, covers today and reaches at
+  least as far.
+- A train the real-time feed does not mention is not shown as "on time", and delays older than
+  three minutes are ignored.
+- Notices show their date, because old ones stay in the feed.
+- Times are computed in Europe/Madrid, including trips past midnight.
+
+Kotlin, Jetpack Compose, AlarmManager, Gson, Python and GitHub Actions. No back end and no
+database.
+
+## Limits
+
+- Only line C1 and these four stations, direct trains.
+- One reminder at a time, and it does not follow delays. It has been tried on an emulator, not
+  yet on a real phone.
+- The screens have no automated tests; they were checked by hand.
 
 ## Build
 
@@ -34,5 +62,9 @@ repository):
 tools/sign_release.sh
 ```
 
-Code under the [MIT licence](LICENSE). Timetable data: Renfe Data, CC BY 4.0. This project is
-not affiliated with Renfe.
+The [plan](docs/PLAN.md) records the data checks and how each phase went.
+
+## Data and licence
+
+Timetable and real-time data: Renfe Data, CC BY 4.0. This project is not affiliated with or
+endorsed by Renfe. The code is under the [MIT licence](LICENSE).
